@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPathPattern": "/api/v1/payments/refund/.*"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": {
+      "transactionId": "{{request.pathSegments.[4]}}",
+      "refundId": "{{randomValue type='UUID'}}",
+      "status": "REFUNDED",
+      "amount": "{{jsonPath request.body '$.amount'}}",
+      "currency": "EUR",
+      "refundedAt": "{{now}}",
+      "reason": "{{jsonPath request.body '$.reason'}}"
+    },
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": ["response-template"]
+  }
+}

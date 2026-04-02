@@ -1,0 +1,491 @@
+/* VPMS - Vehicle Parking Management System - Custom Theme */
+
+:root {
+    --vpms-primary: #3b82f6;
+    --vpms-primary-dark: #2563eb;
+    --vpms-secondary: #8b5cf6;
+    --vpms-accent: #06b6d4;
+    --vpms-background: #0f172a;
+    --vpms-card-bg: rgba(255, 255, 255, 0.95);
+    --vpms-text: #1e293b;
+    --vpms-text-light: #64748b;
+    --vpms-border: #e2e8f0;
+    --vpms-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    --vpms-glow: 0 0 30px rgba(59, 130, 246, 0.3);
+}
+
+body {
+    background: 
+        linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)),
+        url('../img/parking-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.login-pf body {
+    background: 
+        linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.85)),
+        url('../img/parking-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+#kc-header {
+    display: block !important;
+}
+
+#kc-header-wrapper {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+#kc-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+#kc-container-wrapper {
+    width: 100%;
+    max-width: 420px;
+}
+
+#kc-header-wrapper {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+#kc-logo-wrapper {
+    margin-bottom: 1.5rem;
+}
+
+#kc-logo {
+    width: 120px;
+    height: auto;
+}
+
+#kc-form-wrapper {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+    padding: 2.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+#kc-content {
+    padding: 0;
+}
+
+#kc-info-wrapper {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+#kc-info-wrapper #kc-registration {
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+}
+
+.card-pf {
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+    padding: 2.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+h1#kc-page-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 0.5rem;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    letter-spacing: -0.025em;
+}
+
+.instruction {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 1rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Form Elements */
+.form-group {
+    margin-bottom: 1.75rem;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 0.625rem;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Labels brancos para página de registro (fora do card) */
+#kc-register-form label {
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    margin-top: 0.75rem;
+}
+
+.input-group {
+    position: relative;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+    color: #1e293b;
+    font-weight: 400;
+    box-sizing: border-box;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+input[type="text"]:hover,
+input[type="password"]:hover,
+input[type="email"]:hover {
+    border-color: #3b82f6;
+}
+
+/* Buttons */
+button, 
+input[type="submit"],
+.btn {
+    width: 100%;
+    padding: 0.875rem 1.5rem;
+    background: #000000;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+button:hover,
+input[type="submit"]:hover,
+.btn:hover {
+    background: #1a1a1a;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+button:active,
+input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+#kc-form-buttons {
+    margin-top: 1.5rem;
+}
+
+/* Links */
+a {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: #2563eb;
+    text-decoration: underline;
+}
+
+#kc-registration {
+    text-align: center;
+    margin-top: 1.5rem;
+    background: rgba(255, 255, 255, 0.98);
+    padding: 1.25rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+}
+
+#kc-registration span {
+    color: #64748b;
+    font-size: 0.875rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+#kc-registration a {
+    display: inline-block;
+    margin-top: 0.25rem;
+}
+
+/* Checkbox */
+.checkbox {
+    display: flex;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+input[type="checkbox"] {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-right: 0.5rem;
+    cursor: pointer;
+    accent-color: #3b82f6;
+}
+
+.checkbox label {
+    margin-bottom: 0;
+    cursor: pointer;
+    font-weight: 400;
+    color: #1e293b;
+}
+
+/* Alerts */
+.alert {
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: 0.875rem;
+}
+
+.alert-error {
+    background: #fee2e2;
+    border-left: 4px solid #ef4444;
+    color: #991b1b;
+}
+
+.alert-warning {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    color: #92400e;
+}
+
+.alert-success {
+    background: #d1fae5;
+    border-left: 4px solid #10b981;
+    color: #065f46;
+}
+
+.alert-info {
+    background: #dbeafe;
+    border-left: 4px solid #3b82f6;
+    color: #1e40af;
+}
+
+/* Social Providers */
+#kc-social-providers {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--vpms-border);
+}
+
+#kc-social-providers ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#kc-social-providers li {
+    margin-bottom: 0.75rem;
+}
+
+#kc-social-providers button {
+    background: white;
+    color: var(--vpms-text);
+    border: 2px solid var(--vpms-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#kc-social-providers button:hover {
+    border-color: var(--vpms-primary);
+    background: var(--vpms-background);
+    transform: translateY(-1px);
+}
+
+/* Info Messages */
+#kc-info-message p {
+    margin: 0;
+    color: var(--vpms-text-light);
+    font-size: 0.875rem;
+}
+
+/* Footer */
+#kc-locale {
+    display: none; /* Ocultar seletor de idioma, pode ser personalizado se necessário */
+}
+
+/* Form Elements para página de registro sem card */
+#kc-register-form {
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+}
+
+#kc-register-form .form-group {
+    margin-bottom: 1.5rem;
+}
+
+#kc-register-form .form-group:first-child label {
+    margin-top: 0;
+}
+
+#kc-register-form .form-group:first-child label {
+    margin-top: 0;
+}
+
+#kc-register-form label {
+    margin-bottom: 0.625rem;
+}
+
+#kc-register-form input[type="text"],
+#kc-register-form input[type="password"],
+#kc-register-form input[type="email"] {
+    background: rgba(255, 255, 255, 0.98);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+#kc-register-form input[type="text"]:focus,
+#kc-register-form input[type="password"]:focus,
+#kc-register-form input[type="email"]:focus {
+    background: white;
+    border-color: #3b82f6;
+}
+
+/* Botão de "Back to Login" */
+#kc-form-options {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+}
+
+#kc-form-options a {
+    color: #60a5fa !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+#kc-form-options a:hover {
+    color: #3b82f6 !important;
+}
+
+@media (max-width: 640px) {
+    #kc-form-wrapper,
+    .card-pf {
+        padding: 2rem;
+    }
+
+    h1#kc-page-title {
+        font-size: 1.75rem;
+    }
+    
+    .vpms-brand-title {
+        font-size: 2.5rem;
+    }
+    
+    .vpms-brand-subtitle {
+        font-size: 0.95rem;
+    }
+
+    #kc-container {
+        padding: 15px;
+    }
+    
+    .vpms-back-button span {
+        display: none;
+    }
+    
+    .vpms-back-button {
+        padding: 0.625rem;
+    }
+}
+
+/* Custom VPMS Branding */
+.vpms-brand {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.vpms-brand-title {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #ffffff;
+    margin: 0;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9), 0 2px 10px rgba(0, 0, 0, 0.7);
+    letter-spacing: 0.1em;
+}
+
+.vpms-brand-subtitle {
+    font-size: 1rem;
+    color: #ffffff;
+    margin-top: 0.75rem;
+    font-weight: 600;
+    text-shadow: 0 3px 10px rgba(0, 0, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.7);
+    letter-spacing: 0.08em;
+}
+
+/* Botão de Retorno no Canto Superior Esquerdo */
+.vpms-back-button {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    background: rgba(255, 255, 255, 0.95);
+    color: #1e293b;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 1000;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.vpms-back-button:hover {
+    background: rgba(255, 255, 255, 1);
+    color: #3b82f6;
+    text-decoration: none;
+    transform: translateX(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.vpms-back-button svg {
+    flex-shrink: 0;
+}
+
+.vpms-back-button:active {
+    transform: translateX(0);
+}

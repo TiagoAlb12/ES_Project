@@ -1,0 +1,477 @@
+{
+  "title": "VPMS - Complete System Overview",
+  "timezone": "",
+  "schemaVersion": 37,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "HTTP Request Rate (requests/sec)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "color": { "mode": "palette-classic" } },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_server_requests_seconds_count{application=\"vpms-backend\"}[1m])) by (uri, method)",
+          "legendFormat": "{{method}} {{uri}}",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["mean", "max"] },
+        "tooltip": { "mode": "multi" }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Total Requests (last 5min)",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "green" },
+              { "value": 1000, "color": "yellow" },
+              { "value": 5000, "color": "red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(http_server_requests_seconds_count{application=\"vpms-backend\"}[5m]))",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "Error Rate (%)",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "green" },
+              { "value": 1, "color": "yellow" },
+              { "value": 5, "color": "red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (sum(rate(http_server_requests_seconds_count{status=~\"5..\",application=\"vpms-backend\"}[5m])) / sum(rate(http_server_requests_seconds_count{application=\"vpms-backend\"}[5m])))",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Active Requests",
+      "gridPos": { "x": 12, "y": 4, "w": 6, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "green" },
+              { "value": 50, "color": "yellow" },
+              { "value": 100, "color": "red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(tomcat_threads_busy_threads{application=\"vpms-backend\"})",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Uptime",
+      "gridPos": { "x": 18, "y": 4, "w": 6, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "blue" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg(process_uptime_seconds{application=\"vpms-backend\"})",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "HTTP Latency Percentiles (ms)",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "P50",
+          "expr": "1000 * histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"vpms-backend\"}[1m])))",
+          "legendFormat": "P50",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "P95",
+          "expr": "1000 * histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"vpms-backend\"}[1m])))",
+          "legendFormat": "P95",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "P99",
+          "expr": "1000 * histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{application=\"vpms-backend\"}[1m])))",
+          "legendFormat": "P99",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "HTTP Status Codes Distribution",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "reqps", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "2xx",
+          "expr": "sum(rate(http_server_requests_seconds_count{status=~\"2..\",application=\"vpms-backend\"}[1m]))",
+          "legendFormat": "2xx Success",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "4xx",
+          "expr": "sum(rate(http_server_requests_seconds_count{status=~\"4..\",application=\"vpms-backend\"}[1m]))",
+          "legendFormat": "4xx Client Error",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "5xx",
+          "expr": "sum(rate(http_server_requests_seconds_count{status=~\"5..\",application=\"vpms-backend\"}[1m]))",
+          "legendFormat": "5xx Server Error",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "JVM Memory Usage (MB)",
+      "gridPos": { "x": 0, "y": 16, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "decmbytes", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "Heap Used",
+          "expr": "sum(jvm_memory_used_bytes{application=\"vpms-backend\",area=\"heap\"}) / 1024 / 1024",
+          "legendFormat": "Heap Used",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Heap Max",
+          "expr": "sum(jvm_memory_max_bytes{application=\"vpms-backend\",area=\"heap\"}) / 1024 / 1024",
+          "legendFormat": "Heap Max",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Non-Heap Used",
+          "expr": "sum(jvm_memory_used_bytes{application=\"vpms-backend\",area=\"nonheap\"}) / 1024 / 1024",
+          "legendFormat": "Non-Heap Used",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "JVM Garbage Collection (GC) Time",
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * rate(jvm_gc_pause_seconds_sum{application=\"vpms-backend\"}[1m])",
+          "legendFormat": "{{action}} - {{cause}}",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right" }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "JVM Threads",
+      "gridPos": { "x": 0, "y": 24, "w": 8, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "Live",
+          "expr": "sum(jvm_threads_live_threads{application=\"vpms-backend\"})",
+          "legendFormat": "Live Threads",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Daemon",
+          "expr": "sum(jvm_threads_daemon_threads{application=\"vpms-backend\"})",
+          "legendFormat": "Daemon Threads",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "CPU Usage (%)",
+      "gridPos": { "x": 8, "y": 24, "w": 8, "h": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "color": { "mode": "palette-classic" }
+        }
+      },
+      "targets": [
+        {
+          "refId": "System",
+          "expr": "avg(system_cpu_usage{application=\"vpms-backend\"})",
+          "legendFormat": "System CPU",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Process",
+          "expr": "avg(process_cpu_usage{application=\"vpms-backend\"})",
+          "legendFormat": "Process CPU",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Tomcat Thread Pool",
+      "gridPos": { "x": 16, "y": 24, "w": 8, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "Busy",
+          "expr": "sum(tomcat_threads_busy_threads{application=\"vpms-backend\"})",
+          "legendFormat": "Busy Threads",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Current",
+          "expr": "sum(tomcat_threads_current_threads{application=\"vpms-backend\"})",
+          "legendFormat": "Current Threads",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Max",
+          "expr": "sum(tomcat_threads_config_max_threads{application=\"vpms-backend\"})",
+          "legendFormat": "Max Threads",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Database Connection Pool",
+      "gridPos": { "x": 0, "y": 32, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "Active",
+          "expr": "sum(hikaricp_connections_active{application=\"vpms-backend\"})",
+          "legendFormat": "Active Connections",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Idle",
+          "expr": "sum(hikaricp_connections_idle{application=\"vpms-backend\"})",
+          "legendFormat": "Idle Connections",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Total",
+          "expr": "sum(hikaricp_connections{application=\"vpms-backend\"})",
+          "legendFormat": "Total Connections",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Database Connection Wait Time (ms)",
+      "gridPos": { "x": 12, "y": 32, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hikaricp_connections_acquire_seconds_sum{application=\"vpms-backend\"} / hikaricp_connections_acquire_seconds_count{application=\"vpms-backend\"} * 1000",
+          "legendFormat": "Avg Wait Time",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Top 10 Slowest Endpoints (P95)",
+      "gridPos": { "x": 0, "y": 40, "w": 24, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, 1000 * histogram_quantile(0.95, sum by (le, uri, method) (rate(http_server_requests_seconds_bucket{application=\"vpms-backend\"}[5m]))))",
+          "legendFormat": "{{method}} {{uri}}",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ],
+      "options": {
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["mean", "max", "last"] }
+      }
+    },
+    {
+      "id": 16,
+      "type": "barchart",
+      "title": "Request Count by Endpoint (last 5min)",
+      "gridPos": { "x": 0, "y": 48, "w": 24, "h": 10 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, sum by (uri, method) (increase(http_server_requests_seconds_count{application=\"vpms-backend\"}[5m])))",
+          "legendFormat": "{{method}} {{uri}}",
+          "datasource": { "type": "prometheus", "name": "Prometheus" },
+          "instant": true
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "xTickLabelRotation": 0,
+        "legend": { "displayMode": "hidden" }
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Logback Events Rate",
+      "gridPos": { "x": 0, "y": 58, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "ops", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "Error",
+          "expr": "sum(rate(logback_events_total{application=\"vpms-backend\",level=\"error\"}[1m]))",
+          "legendFormat": "ERROR",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Warn",
+          "expr": "sum(rate(logback_events_total{application=\"vpms-backend\",level=\"warn\"}[1m]))",
+          "legendFormat": "WARN",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        },
+        {
+          "refId": "Info",
+          "expr": "sum(rate(logback_events_total{application=\"vpms-backend\",level=\"info\"}[1m]))",
+          "legendFormat": "INFO",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "JVM Classes Loaded",
+      "gridPos": { "x": 12, "y": 58, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": { "unit": "short", "color": { "mode": "palette-classic" } }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(jvm_classes_loaded_classes{application=\"vpms-backend\"})",
+          "legendFormat": "Classes Loaded",
+          "datasource": { "type": "prometheus", "name": "Prometheus" }
+        }
+      ]
+    }
+  ]
+}

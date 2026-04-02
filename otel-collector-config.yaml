@@ -1,0 +1,78 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: "0.0.0.0:4317"
+      http:
+        endpoint: "0.0.0.0:4318"
+        cors:
+          allowed_origins:
+            - "https://deti-engsoft-04"
+            - "https://cloud-vpms.westeurope.cloudapp.azure.com"
+          allowed_headers:
+            - "*"
+          max_age: 7200
+  
+  filelog:
+    include:
+      - /logs/application*.json
+    operators:
+      - type: json_parser
+        timestamp:
+          parse_from: attributes.timestamp
+          layout: '%Y-%m-%dT%H:%M:%S.%LZ'
+    attributes:
+      log.file.path: /logs/application.json
+
+processors:
+  metricstransform/jvm:
+    transforms:
+      - include: process.runtime.jvm.system.cpu.utilization
+        action: update
+        new_name: jvm.cpu.recent_utilization
+      - include: process.runtime.jvm.memory.used
+        action: update
+        new_name: jvm.memory.used
+      - include: process.runtime.jvm.memory.limit
+        action: update
+        new_name: jvm.memory.limit
+      - include: process.runtime.jvm.threads.count
+        action: update
+        new_name: jvm.thread.count
+      - include: process.runtime.jvm.gc.duration
+        action: update
+        new_name: jvm.gc.pause
+  
+  resource:
+    attributes:
+      - key: service.namespace
+        value: "parking-system"
+        action: upsert
+
+exporters:
+  logging:
+    verbosity: detailed
+
+  otlp/elastic:
+    endpoint: "https://my-deployment-1f6b8e.apm.europe-west2.gcp.elastic-cloud.com:443"
+    headers:
+      Authorization: "ApiKey bXlQTXZab0JPbUY1RTJsX0VCeXQ6VFROazhYTVZIQTlUUzlsSzFiZlJDQQ=="
+    tls:
+      insecure: false
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [resource]
+      exporters: [logging, otlp/elastic]
+
+    metrics:
+      receivers: [otlp]
+      processors: [metricstransform/jvm, resource]
+      exporters: [logging, otlp/elastic]
+    
+    logs:
+      receivers: [otlp, filelog]
+      processors: [resource]
+      exporters: [logging, otlp/elastic]

@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/v1/payments/authorize"
+  },
+  "response": {
+    "status": 200,
+    "jsonBody": {
+      "transactionId": "{{randomValue type='UUID'}}",
+      "status": "AUTHORIZED",
+      "amount": "{{jsonPath request.body '$.amount'}}",
+      "currency": "{{jsonPath request.body '$.currency'}}",
+      "cardLast4": "{{jsonPath request.body '$.cardNumber' then=substring offset=-4}}",
+      "authorizationCode": "AUTH{{randomValue type='ALPHANUMERIC' length=8}}",
+      "timestamp": "{{now}}",
+      "expiresAt": "{{now offset='24 hours'}}"
+    },
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "transformers": ["response-template"]
+  }
+}

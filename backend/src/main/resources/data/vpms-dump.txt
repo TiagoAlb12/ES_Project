@@ -1,0 +1,123 @@
+A) Entrar no parque sem conta
+
+- Um utilizador sem conta quer entrar no parque, para este efeito, o utilizador tem de clicar no botão "Quick entry" na página principal, após tem de selecioanar um
+parque dos parques disponivies no select "Select parking zone" e depois clicar no botão "Continue to Payment", após o utilizador vai ter de preencher o
+forms com a matricula do carro (AA-00-AA), o numero do cartao (1234 5678 9012 3456), o nome proprio, o CVV e a data de expiraçao do cartao, apos o preenchimento
+o utilizador pode clicar no botão "Authorize" e depois clicar nos botões de "Pay and Exit" and "Confirm and Pay".
+
+
+
+B)Criar conta
+
+- O utilizador sem conta pode clicar no botão de "login" na página principal, de seguida pode clicar no botão de "Create new Account"  e preencher um forms
+com o primeiro e ultimo nome, email, password e confirmação da password e após o preenchimento o utilizador pode clicar no botão "Register"
+
+
+
+C) Dar Login
+
+- Um utilizador com conta  pode clicar no botão de "login" na página principal e depois clicar no botão de "login", e preencher o forms de login com email
+e password
+
+pre requesitos - o utilizador ter criado uma conta
+
+D) Adicionar um carro
+- Após o utilizador ter feito o login, o mesmo pode dirigir-se a página de adição de carros pela dashboard na secção My Cars, ao entrar ness página, o
+utilizador poderá adicionar um novo carro ao clicar nos botões "Add new car" ou em caso de não ter adicionado um carro "Add Your Frist Car", após clicar
+em um destes botõs o utilizador poderá adicionar o seu carro preenchendo o forms com o modelo, marca, matricula forma (AA-11-AA), cor e imagem do carro.
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+
+D.2) Remover carro
+
+- Após o utilizador ter feito o login, o mesmo pode dirigir-se a página de adição de carros pela dashboard na secção My Cars, ao entrar ness página, o
+utilizador poderá remover o carro e clicar no botão "Delete"
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o utilizador ter adicionado  um carro
+
+D.3) Editar carro
+
+- Após o utilizador ter feito o login, o mesmo pode dirigir-se a página de adição de carros pela dashboard na secção My Cars, ao entrar ness página, o
+utilizador poderá editar o carro ao clicar no botão "Edit Car" e preencher o forms com o modelo, marca, matricula forma (AA-11-AA), cor e imagem do carro.
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o utilizador ter adicionado  um carro
+
+
+E) Criar uma Reserva
+
+- Após o utilizador ter feito o login e ter adicionado um carro a sua conta, o utilizador pode clicar no botão "View Ocuupancy" do parque, após o utilizador
+tem de selecioanar um lugar livre(verde), e clicar no botão "Continue to reservation", depois o ultilizador tem de escolher um carro, uma data e hora de entrada
+e clicar no botão "Confirm reservation"
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o utilizador ter adicionado  um carro
+
+E.2) Remover uma reserva
+
+- Após o utilizador ter criado uma reserva o mesmo pode eleminala ao dirigir-se a pagina das reservas pela botão "My reservations" e clicar no botão de "Delete"
+
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o utilizador ter adicionado  um carro
+               - o utilizador ter criado uma reserva
+F) Fazer Pagamento
+
+- Após o utilizador ter criado uma reserva e ter o saldo suficiente, o mesmo pode pagar ao dirigir-se a pagina das reservas pela botão "My reservations" e clicar no botão de "Pay to Leave"
+de seguida clicar no botão "Pay and Exit now" e "Confirm and Pay"
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o utilizador ter adicionado  um carro
+               - o utilizador ter criado uma reserva
+               - o utilizador ter saldo suficiente
+
+G) Adicionar dinheiro
+
+- Após o utilizador ter  dado login, o utilizador pode adicionar dinheiro a conta, a partir da "Wallet" na NavBar, após estar na página o utilizador
+pode escolher entre 5, 10, 20 ,50 euros ou um valor escolhido pelo mesmo para adicionar a conta e clicar no botão "Continue to Payment", após o utilizador vai ter de preencher o
+forms com o numero do cartao (1234 5678 9012 3456), o nome proprio, o CVV e a data de expiraçao do cartao, apos o preenchimento o utilizador pode clicar
+no botão "Pay"
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+
+
+H) Adicionar subscrição
+
+- Após o utilizador ter  dado login e ter o saldo suficiente, o utilizador pode fazer uma subscrição ao clicar no "Subscription" e depois selecioanar a duração da subscrição (1,3,6 meses ou 1 ano)
+e de seguida clicar no botão "Subscribe now", após o utilizador pode clicar no botão "Pay now" e "Confirm and Pay"
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o ultilizador ter saldo suficiente
+
+H.2) Cancelar subscrição
+
+- Após o utilizador ter  dado login, o utilizador pode Cancelar uma subscrição ao clicar no "Subscription" e depois clicar nos botões "Cancel Subscription" e "Confirm Cancel"
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o utilizador ter uma subscrição ativa
+
+H.3) Renovar inscrição
+
+- Após o utilizador ter  dado login e ter saldo suficiente, o utilizador pode  Renovar uma inscrição ao clicar no "Subscription" e depois selecioanar a duração da subscrição (1,3,6 meses ou 1 ano)
+e clicar no botão "Renew Subscription", após o utilizador pode clicar no botão "Pay now" e "Confirm and Pay"
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login
+               - o utilizador ter uma subscrição ativa
+               - o ultilizador ter saldo suficiente
+I) Ver historico de pagamentos
+
+- Após o utilizador ter  dado login, o utilizador pode ver o seu historico de pagamentos ao clicar no "Payment & History" na NavBar
+
+pre requesitos - o utilizador ter criado uma conta
+               - o utilizador ter feito login

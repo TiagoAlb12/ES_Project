@@ -1,0 +1,28 @@
+# =========================
+# TERRAFORM VARIABLES
+# =========================
+# Este ficheiro define os valores das variáveis para o Terraform
+# IMPORTANTE: O domain deve corresponder ao DOMAIN do .env.production
+
+# Domain Configuration
+# valores dentro de aspas
+domain = ""
+
+# Database Configuration
+postgres_user     = "postgres"
+postgres_password = "postgres"
+postgres_db       = "vpms"
+
+# Replicas Configuration
+backend_replicas  = 2
+frontend_replicas = 2
+
+# Flagsmith Configuration
+# Mudar caso seja necessário usar o flagsmith
+flagsmith_api_key = ""
+
+# Gemini Configuration
+# Mudar caso seja necessário usar o Gemini AI Assistant
+gemini_api_key = ""
+
+

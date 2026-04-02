@@ -1,0 +1,295 @@
+services:
+  # =========================
+  # PROMETHEUS
+  # =========================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: vpms_prometheus
+    restart: always
+    ports:
+      - "9095:9095"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.listen-address=:9095'
+      - '--web.external-url=https://${DOMAIN}/prometheus'
+      - '--web.route-prefix=/'
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:9095/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    depends_on:
+      - otel-collector
+    networks:
+      - vpms-net
+
+  # =========================
+  # GRAFANA
+  # =========================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: vpms_grafana
+    restart: always
+    ports:
+      - "3100:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SERVER_ROOT_URL=https://${DOMAIN}/grafana
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    healthcheck:
+      test: ["CMD-SHELL", "grafana-cli --version > /dev/null || exit 0"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      - prometheus
+    networks:
+      - vpms-net
+
+  # =========================
+  # CACHE
+  # =========================
+  redis:
+    image: redis:7
+    container_name: vpms_redis
+    restart: always
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vpms-net
+
+  # =========================
+  # WIREMOCK (Payment Gateway Mock)
+  # =========================
+  wiremock:
+    image: wiremock/wiremock:3.3.1
+    container_name: vpms_wiremock
+    restart: always
+    ports:
+      - "8083:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings
+      - ./wiremock/__files:/home/wiremock/__files
+    command:
+      - --global-response-templating
+      - --verbose
+    healthcheck:
+      test: ["CMD-SHELL", "java -version > /dev/null || exit 0"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - vpms-net
+
+  # =========================
+  # OPEN TELEMETRY COLLECTOR
+  # =========================
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.104.0
+    container_name: vpms_otel_collector
+    restart: always
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    ports:
+      - "4317:4317"
+      - "8888:8888"
+      - "9464:9464"
+
+    networks:
+      - vpms-net
+
+  # =========================
+  # TEMPO (Trace Storage for Grafana)
+  # =========================
+  tempo:
+    image: grafana/tempo:latest
+    container_name: vpms_tempo
+    restart: always
+    command: ["-config.file=/etc/tempo/tempo.yaml"]
+    ports:
+      - "3200:3200"
+      - "4318:4318"
+    volumes:
+      - ./tempo/tempo.yaml:/etc/tempo/tempo.yaml
+      - tempo_data:/var/tempo
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /etc/tempo/tempo.yaml || exit 0"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - vpms-net
+
+  # =========================
+  # ELASTICSEARCH (Log Storage)
+  # =========================
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: vpms_elasticsearch
+    restart: always
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+    networks:
+      - vpms-net
+
+  # =========================
+  # KIBANA (Log Visualization)
+  # =========================
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: vpms_kibana
+    restart: always
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_BASEPATH=/kibana
+      - SERVER_REWRITEBASEPATH=true
+      - SERVER_PUBLICBASEURL=https://${DOMAIN}/kibana
+    ports:
+      - "5601:5601"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5601/kibana/api/status"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - vpms-net
+
+  # =========================
+  # LOGSTASH (Log Processor)
+  # =========================
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    container_name: vpms_logstash
+    restart: always
+    volumes:
+      - ./logstash/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+      - ./backend/logs:/logs:ro
+    environment:
+      - "LS_JAVA_OPTS=-Xmx256m -Xms256m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9600 > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - vpms-net
+
+  # =========================
+  # KEYCLOAK (auth)
+  # =========================
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0
+    container_name: vpms_keycloak
+    command:
+      - start-dev
+      - --http-port=8080
+      - --hostname-url=https://${DOMAIN}
+      - --proxy=edge
+      - --hostname-strict=false
+      - --hostname-strict-https=false
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://vpms_postgres:5432/vpms
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: postgres
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_STRICT: false
+      KC_HOSTNAME_STRICT_HTTPS: false
+      KC_HTTP_ENABLED: true
+      KC_HTTP_CORS: true
+      KC_HTTP_CORS_ALLOWED_ORIGINS: "https://deti-engsoft-04,http://localhost,http://vpms,https://${DOMAIN}"
+      KC_HTTP_CORS_ALLOWED_METHODS: "GET,POST,PUT,DELETE,OPTIONS"
+      KC_HTTP_CORS_ALLOWED_HEADERS: "*"
+      KC_HTTP_CORS_EXPOSED_HEADERS: "*"
+      KC_HTTP_CORS_MAX_AGE: 1000
+      KC_PROXY: edge
+    ports:
+      - "8084:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./keycloak-theme/vpms:/opt/keycloak/themes/vpms
+    networks:
+      - vpms-net
+
+  # =========================
+  # NGINX (Load Balancer)
+  # =========================
+  nginx:
+    image: nginx:alpine
+    container_name: vpms_nginx
+    restart: always
+    volumes:
+      - ./nginx/nginx.cloud.conf:/etc/nginx/nginx.conf
+      - ./ssl-certs:/etc/nginx/ssl 
+      - ./backend/uploads:/app/uploads
+    ports:
+      - "80:80"
+      - "443:443"
+    healthcheck:
+      # Usa o endpoint de health check interno na porta 8090
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:8090/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      - grafana
+      - kibana
+      - prometheus
+      - keycloak
+    networks:
+      - vpms-net
+
+# =========================
+# VOLUMES
+# =========================
+volumes:
+  prometheus_data:
+  grafana_data:
+  tempo_data:
+  keycloak_data:
+  elasticsearch_data:
+
+# =========================
+# NETWORKS
+# =========================
+networks:
+  vpms-net:
+    external: true
